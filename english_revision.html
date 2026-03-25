@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Revision Tasks</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --cream: #faf6ee;
+    --gold: #c8952a;
+    --gold-light: #f0d48a;
+    --rust: #b84c1a;
+    --sage: #4a6741;
+    --paper: #f5efe0;
+    --shadow: rgba(26,18,8,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(200,149,42,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(184,76,26,0.06) 0%, transparent 50%);
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+  }
+
+  header h1 span { color: var(--gold); }
+
+  .score-badge {
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 2rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 2rem 3rem 0;
+    border-bottom: 2px solid rgba(26,18,8,0.1);
+  }
+
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.8rem 2rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: rgba(26,18,8,0.5);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .tab-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--gold);
+    font-weight: 600;
+  }
+
+  .tab-btn:hover:not(.active) { color: var(--ink); }
+
+  .section { display: none; padding: 3rem; max-width: 860px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ── VOCABULARY ─────────────────────────────── */
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .section-desc {
+    color: rgba(26,18,8,0.55);
+    font-size: 0.95rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .col-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+
+  .word-card {
+    background: white;
+    border: 2px solid rgba(26,18,8,0.08);
+    border-radius: 12px;
+    padding: 1rem 1.4rem;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.18s;
+    user-select: none;
+    box-shadow: 0 2px 8px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .word-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold-light);
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .word-card:hover:not(.matched):not(.wrong) {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+
+  .word-card.selected {
+    border-color: var(--gold);
+    background: #fffbf0;
+  }
+
+  .word-card.matched {
+    border-color: var(--sage);
+    background: #f0f6ee;
+    color: var(--sage);
+    cursor: default;
+    opacity: 0.75;
+  }
+
+  .word-card.wrong {
+    border-color: var(--rust);
+    background: #fff0ed;
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    60% { transform: translateX(6px); }
+  }
+
+  .match-feedback {
+    margin-top: 1.5rem;
+    font-weight: 500;
+    font-size: 0.95rem;
+    min-height: 1.5rem;
+    color: var(--sage);
+  }
+
+  /* ── GRAMMAR ─────────────────────────────────── */
+
+  .q-card {
+    background: white;
+    border: 2px solid rgba(26,18,8,0.07);
+    border-radius: 16px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px var(--shadow);
+    transition: border-color 0.2s;
+  }
+
+  .q-number {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.65;
+    margin-bottom: 1.2rem;
+  }
+
+  .q-text strong { font-weight: 600; }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+  }
+
+  .opt-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 0.75rem 1.1rem;
+    border: 2px solid rgba(26,18,8,0.12);
+    border-radius: 10px;
+    background: var(--paper);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #fffbf0;
+  }
+
+  .opt-btn.correct {
+    border-color: var(--sage);
+    background: #f0f6ee;
+    color: var(--sage);
+  }
+
+  .opt-btn.incorrect {
+    border-color: var(--rust);
+    background: #fff0ed;
+    color: var(--rust);
+  }
+
+  .q-explanation {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: rgba(26,18,8,0.6);
+    padding: 0.8rem 1rem;
+    background: rgba(200,149,42,0.07);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    display: none;
+    line-height: 1.6;
+  }
+
+  .q-explanation.show { display: block; }
+
+  /* ── RESULTS ─────────────────────────────────── */
+
+  .results-bar {
+    background: white;
+    border: 2px solid rgba(26,18,8,0.08);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+
+  .results-bar .big-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .results-bar p { font-size: 0.95rem; color: rgba(26,18,8,0.6); }
+  .results-bar strong { display: block; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.2rem; }
+
+  .reset-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    padding: 0.7rem 1.6rem;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.18s;
+    margin-left: auto;
+  }
+
+  .reset-btn:hover { opacity: 0.8; }
+
+  /* fill-in */
+  .fill-input {
+    border: none;
+    border-bottom: 2px solid var(--gold);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 0.1rem 0.4rem;
+    width: 120px;
+    outline: none;
+    text-align: center;
+  }
+
+  .fill-input.correct { border-bottom-color: var(--sage); color: var(--sage); }
+  .fill-input.incorrect { border-bottom-color: var(--rust); color: var(--rust); }
+
+  .check-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.55rem 1.2rem;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: opacity 0.18s;
+  }
+
+  .check-btn:hover { opacity: 0.85; }
+  .check-btn:disabled { opacity: 0.4; cursor: default; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>English <span>Revision</span></h1>
+  <div class="score-badge" id="globalScore">Score: 0 / 0</div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('vocab')">📚 Vocabulary Matching</button>
+  <button class="tab-btn" onclick="switchTab('grammar')">✏️ Grammar Exercises</button>
+</div>
+
+<!-- ══════════ VOCABULARY ══════════ -->
+<div class="section active" id="vocab">
+  <h2 class="section-title">Word Matching</h2>
+  <p class="section-desc">Select a word on the left, then its correct definition on the right.</p>
+
+  <div class="match-grid">
+    <div>
+      <div class="col-label">Words</div>
+      <div id="wordCol"></div>
+    </div>
+    <div>
+      <div class="col-label">Definitions</div>
+      <div id="defCol"></div>
+    </div>
+  </div>
+
+  <div class="match-feedback" id="matchFeedback"></div>
+
+  <div class="results-bar" id="vocabResult" style="display:none; margin-top:2rem;">
+    <div>
+      <div class="big-score" id="vocabScoreDisplay">0/6</div>
+      <strong id="vocabMsg"></strong>
+      <p>Vocabulary score</p>
+    </div>
+    <button class="reset-btn" onclick="resetVocab()">Try Again</button>
+  </div>
+</div>
+
+<!-- ══════════ GRAMMAR ══════════ -->
+<div class="section" id="grammar">
+  <h2 class="section-title">Grammar Exercises</h2>
+  <p class="section-desc">Choose the correct option or fill in the blank for each sentence.</p>
+  <div id="grammarQuestions"></div>
+
+  <div class="results-bar" id="grammarResult" style="display:none; margin-top:1rem;">
+    <div>
+      <div class="big-score" id="grammarScoreDisplay">0/8</div>
+      <strong id="grammarMsg"></strong>
+      <p>Grammar score</p>
+    </div>
+    <button class="reset-btn" onclick="resetGrammar()">Try Again</button>
+  </div>
+</div>
+
+<script>
+// ─── GLOBAL SCORE ─────────────────────────────────────────
+let totalCorrect = 0, totalItems = 0;
+function updateGlobal(delta, total) {
+  totalCorrect += delta; totalItems += total;
+  document.getElementById('globalScore').textContent = `Score: ${totalCorrect} / ${totalItems}`;
+}
+
+// ─── TAB ──────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── VOCABULARY ───────────────────────────────────────────
+const pairs = [
+  { word: 'Eloquent',  def: 'Fluent and persuasive in speech' },
+  { word: 'Ambiguous', def: 'Open to more than one interpretation' },
+  { word: 'Concise',   def: 'Brief and clear, using few words' },
+  { word: 'Elaborate', def: 'To explain in more detail' },
+  { word: 'Infer',     def: 'To deduce from evidence' },
+  { word: 'Coherent',  def: 'Logical and well-organized' },
+];
+
+let selectedWord = null, matched = new Set();
+let vocabCorrect = 0;
+
+function buildVocab() {
+  const words = [...pairs].sort(() => Math.random() - 0.5);
+  const defs  = [...pairs].sort(() => Math.random() - 0.5);
+
+  const wc = document.getElementById('wordCol');
+  const dc = document.getElementById('defCol');
+  wc.innerHTML = ''; dc.innerHTML = '';
+
+  words.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'word-card';
+    el.textContent = p.word;
+    el.dataset.word = p.word;
+    el.onclick = () => selectWord(el);
+    wc.appendChild(el);
+  });
+
+  defs.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'word-card';
+    el.textContent = p.def;
+    el.dataset.def = p.def;
+    el.onclick = () => selectDef(el);
+    dc.appendChild(el);
+  });
+}
+
+function selectWord(el) {
+  if (el.classList.contains('matched')) return;
+  document.querySelectorAll('#wordCol .word-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedWord = el;
+}
+
+function selectDef(el) {
+  if (!selectedWord || el.classList.contains('matched')) return;
+  const word = selectedWord.dataset.word;
+  const def  = el.dataset.def;
+  const correct = pairs.find(p => p.word === word)?.def === def;
+
+  if (correct) {
+    selectedWord.classList.add('matched'); el.classList.add('matched');
+    matched.add(word);
+    document.getElementById('matchFeedback').style.color = '#4a6741';
+    document.getElementById('matchFeedback').textContent = `✓ "${word}" matched correctly!`;
+    vocabCorrect++;
+    selectedWord = null;
+    if (matched.size === pairs.length) finishVocab();
+  } else {
+    el.classList.add('wrong');
+    document.getElementById('matchFeedback').style.color = '#b84c1a';
+    document.getElementById('matchFeedback').textContent = `✗ That's not the right match. Try again!`;
+    setTimeout(() => el.classList.remove('wrong'), 500);
+  }
+}
+
+function finishVocab() {
+  const res = document.getElementById('vocabResult');
+  res.style.display = 'flex';
+  document.getElementById('vocabScoreDisplay').textContent = `${vocabCorrect}/${pairs.length}`;
+  const pct = vocabCorrect / pairs.length;
+  document.getElementById('vocabMsg').textContent =
+    pct === 1 ? 'Perfect! All matched! 🎉' :
+    pct >= 0.7 ? 'Great work! Almost there.' : 'Keep practising!';
+  updateGlobal(vocabCorrect, pairs.length);
+}
+
+function resetVocab() {
+  matched.clear(); selectedWord = null; vocabCorrect = 0;
+  document.getElementById('matchFeedback').textContent = '';
+  document.getElementById('vocabResult').style.display = 'none';
+  buildVocab();
+}
+
+buildVocab();
+
+// ─── GRAMMAR ──────────────────────────────────────────────
+const grammarQs = [
+  {
+    type: 'mcq',
+    text: 'She _____ to the library every day.',
+    options: ['go', 'goes', 'going', 'gone'],
+    answer: 'goes',
+    explanation: 'With third-person singular (she/he/it), we add -s to the verb in the present simple.'
+  },
+  {
+    type: 'mcq',
+    text: 'They had already _____ dinner when I arrived.',
+    options: ['eat', 'ate', 'eating', 'eaten'],
+    answer: 'eaten',
+    explanation: 'The past perfect uses "had + past participle". The past participle of "eat" is "eaten".'
+  },
+  {
+    type: 'mcq',
+    text: 'Which sentence is correct?',
+    options: [
+      'I have seen him yesterday.',
+      'I saw him yesterday.',
+      'I did see him yesterday ago.',
+      'I had saw him yesterday.'
+    ],
+    answer: 'I saw him yesterday.',
+    explanation: '"Yesterday" signals past simple tense, not present perfect. Use "saw".'
+  },
+  {
+    type: 'fill',
+    text: 'If I _____ (have) more time, I would study harder.',
+    answer: 'had',
+    explanation: 'Second conditional: "If + past simple, would + infinitive." So "had" is correct.'
+  },
+  {
+    type: 'mcq',
+    text: 'The report must _____ by Friday.',
+    options: ['submit', 'submits', 'be submitted', 'submitting'],
+    answer: 'be submitted',
+    explanation: 'Passive voice with modal: "must + be + past participle". The past participle of "submit" is "submitted".'
+  },
+  {
+    type: 'mcq',
+    text: 'Neither the students nor the teacher _____ ready.',
+    options: ['are', 'is', 'were', 'be'],
+    answer: 'is',
+    explanation: 'With "neither…nor", the verb agrees with the subject closest to it ("teacher" = singular → "is").'
+  },
+  {
+    type: 'fill',
+    text: 'She is used to _____ (work) long hours.',
+    answer: 'working',
+    explanation: '"Be used to" is followed by a gerund (verb + -ing), not an infinitive.'
+  },
+  {
+    type: 'mcq',
+    text: 'He speaks English _____ than his brother.',
+    options: ['more fluently', 'most fluently', 'fluently', 'more fluent'],
+    answer: 'more fluently',
+    explanation: 'To compare adverbs of more than one syllable, use "more + adverb". So "more fluently".'
+  },
+];
+
+let grammarAnswered = 0, grammarCorrect = 0;
+
+function buildGrammar() {
+  const container = document.getElementById('grammarQuestions');
+  container.innerHTML = '';
+
+  grammarQs.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `qcard-${i}`;
+
+    const num = document.createElement('div');
+    num.className = 'q-number';
+    num.textContent = `Question ${i + 1}`;
+
+    const txt = document.createElement('div');
+    txt.className = 'q-text';
+
+    const exp = document.createElement('div');
+    exp.className = 'q-explanation';
+    exp.textContent = q.explanation;
+
+    if (q.type === 'mcq') {
+      txt.textContent = q.text;
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => answerMCQ(btn, opt, q, opts, exp, i);
+        opts.appendChild(btn);
+      });
+      card.append(num, txt, opts, exp);
+    } else {
+      // fill
+      const blank = document.createElement('input');
+      blank.className = 'fill-input';
+      blank.type = 'text';
+      blank.placeholder = '?';
+      blank.spellcheck = false;
+
+      txt.innerHTML = q.text.replace('_____', '');
+      txt.insertBefore(blank, txt.querySelector('br') || null);
+      txt.innerHTML = q.text.replace('_____', `<input class="fill-input" type="text" placeholder="?" spellcheck="false" id="fill-${i}">`);
+
+      const check = document.createElement('button');
+      check.className = 'check-btn';
+      check.textContent = 'Check';
+      check.onclick = () => {
+        const input = document.getElementById(`fill-${i}`);
+        answerFill(input, q, exp, check, i);
+      };
+      card.append(num, txt, check, exp);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function answerMCQ(btn, chosen, q, opts, exp, idx) {
+  const correct = chosen === q.answer;
+  btn.classList.add(correct ? 'correct' : 'incorrect');
+  if (!correct) {
+    opts.querySelectorAll('.opt-btn').forEach(b => {
+      if (b.textContent === q.answer) b.classList.add('correct');
+    });
+  }
+  opts.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  exp.classList.add('show');
+  grammarAnswered++;
+  if (correct) grammarCorrect++;
+  checkGrammarDone();
+}
+
+function answerFill(input, q, exp, btn, idx) {
+  if (btn.disabled) return;
+  const val = input.value.trim().toLowerCase();
+  const correct = val === q.answer.toLowerCase();
+  input.classList.add(correct ? 'correct' : 'incorrect');
+  input.disabled = true;
+  btn.disabled = true;
+  if (!correct) input.value = q.answer;
+  exp.classList.add('show');
+  grammarAnswered++;
+  if (correct) grammarCorrect++;
+  checkGrammarDone();
+}
+
+function checkGrammarDone() {
+  if (grammarAnswered < grammarQs.length) return;
+  const res = document.getElementById('grammarResult');
+  res.style.display = 'flex';
+  document.getElementById('grammarScoreDisplay').textContent = `${grammarCorrect}/${grammarQs.length}`;
+  const pct = grammarCorrect / grammarQs.length;
+  document.getElementById('grammarMsg').textContent =
+    pct === 1 ? 'Flawless grammar! 🌟' :
+    pct >= 0.7 ? 'Good understanding!' : 'Review the explanations and try again.';
+  updateGlobal(grammarCorrect, grammarQs.length);
+}
+
+function resetGrammar() {
+  grammarAnswered = 0; grammarCorrect = 0;
+  document.getElementById('grammarResult').style.display = 'none';
+  buildGrammar();
+}
+
+buildGrammar();
+</script>
+</body>
+</html>
